@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>郁離子選 ｜ 魯般 × 鄙人學蓋</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#faf6ef; --ink:#1c1509; --ink2:#4a3c2a; --ink3:#7a6a55;
+  --red:#8b2012; --red-b:#c0392b; --red-light:#fff5f3; --red-mid:#f0cac5;
+  --green:#2d5a27; --green-light:#f0f7ee; --green-mid:#c2dfc0;
+  --gold:#a07828; --gold-light:#fdf4e0;
+  --serif:'Noto Serif TC',serif; --sans:'Noto Sans TC',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.8;overflow-x:hidden}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.6}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useRef} = React;
+
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{"fontSize":20}/*EDITMODE-END*/;
+
+/* ══════ NAV ══════ */
+function Nav({active,goTo}){
+  const items=[{id:'intro',label:'導讀'},{id:'house',label:'魯般'},{id:'farm',label:'鄙人學蓋'},{id:'themes',label:'主題統整'},{id:'quiz',label:'小測驗'}];
+  return(
+    <nav style={{position:'fixed',top:0,left:0,right:0,zIndex:200,
+      background:'rgba(250,246,239,0.94)',backdropFilter:'blur(10px)',
+      borderBottom:'1px solid rgba(28,21,9,0.09)',
+      display:'flex',alignItems:'center',justifyContent:'space-between',
+      padding:'0 36px',height:54}}>
+      <div style={{fontFamily:'var(--serif)',fontWeight:900,fontSize:17,letterSpacing:3,color:'var(--ink)'}}>郁離子選</div>
+      <div style={{display:'flex',gap:2}}>
+        {items.map(it=>(
+          <button key={it.id} onClick={()=>goTo(it.id)} style={{
+            background:active===it.id?'var(--ink)':'transparent',
+            color:active===it.id?'var(--bg)':'var(--ink2)',
+            border:'none',cursor:'pointer',padding:'6px 15px',borderRadius:20,
+            fontFamily:'var(--sans)',fontSize:14,fontWeight:500,transition:'all 0.18s',
+          }}>{it.label}</button>
+        ))}
+      </div>
+    </nav>
+  );
+}
+
+/* ══════ HERO ══════ */
+function Hero({goTo}){
+  return(
+    <section id="intro" data-screen-label="01 導讀" style={{
+      minHeight:'100vh',display:'flex',flexDirection:'column',
+      justifyContent:'center',alignItems:'center',textAlign:'center',
+      padding:'100px 40px 80px',position:'relative',overflow:'hidden',
+    }}>
+      <div style={{position:'absolute',inset:0,
+        background:'radial-gradient(circle at 25% 35%, rgba(139,32,18,0.07) 0%,transparent 55%), radial-gradient(circle at 75% 65%, rgba(45,90,39,0.07) 0%,transparent 55%)'
+      }}/>
+      <div style={{position:'relative',zIndex:1,maxWidth:820}}>
+        <div style={{
+          display:'inline-block',padding:'4px 18px',marginBottom:22,
+          border:'1px solid rgba(160,120,40,0.45)',borderRadius:20,
+          color:'var(--gold)',fontSize:12,letterSpacing:3,
+        }}>高中國文 第二冊 第八課</div>
+        <h1 style={{fontFamily:'var(--serif)',fontSize:'clamp(54px,8vw,88px)',
+          fontWeight:900,letterSpacing:10,lineHeight:1.1,marginBottom:12,color:'var(--ink)'}}>郁離子選</h1>
+        <p style={{fontFamily:'var(--serif)',fontSize:18,color:'var(--ink3)',letterSpacing:5,marginBottom:16}}>明 · 劉基 著</p>
+        <p style={{fontSize:15,color:'var(--ink3)',marginBottom:48,maxWidth:520,margin:'0 auto 48px'}}>
+          課本與注釋你已備齊——這裡是<strong style={{color:'var(--ink)'}}>圖像化歸納</strong>站，幫你把零碎知識整理成清晰的結構
+        </p>
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:18,maxWidth:640,margin:'0 auto 48px'}}>
+          {[
+            {id:'house',icon:'🏚️',color:'var(--red)',bg:'var(--red-light)',bd:'var(--red-mid)',
+             title:'魯般',sub:'房屋部件 · 選才用才',
+             tags:['建築比喻','棟梁楹椽圖解','用才哲學']},
+            {id:'farm',icon:'☂️',color:'var(--green)',bg:'var(--green-light)',bd:'var(--green-mid)',
+             title:'鄙人學蓋',sub:'傘具農耕 · 遠見堅守',
+             tags:['稻黍對比','鄙人時間軸','旱斯具舟']},
+          ].map(c=>(
+            <div key={c.id} onClick={()=>goTo(c.id)} style={{
+              background:c.bg,borderRadius:18,border:`1.5px solid ${c.bd}`,
+              padding:'28px 24px',cursor:'pointer',textAlign:'left',transition:'all 0.2s',
+            }}
+            onMouseEnter={e=>e.currentTarget.style.boxShadow='0 10px 32px rgba(0,0,0,0.1)'}
+            onMouseLeave={e=>e.currentTarget.style.boxShadow='none'}
+            >
+              <div style={{fontSize:32,marginBottom:10}}>{c.icon}</div>
+              <div style={{fontFamily:'var(--serif)',fontSize:22,fontWeight:900,color:c.color,marginBottom:4}}>{c.title}</div>
+              <div style={{fontSize:11,color:c.color,letterSpacing:1.5,marginBottom:14}}>{c.sub}</div>
+              <div style={{display:'flex',flexWrap:'wrap',gap:6}}>
+                {c.tags.map(t=>(
+                  <span key={t} style={{
+                    fontSize:11,padding:'3px 10px',borderRadius:12,
+                    background:c.color+'15',color:c.color,border:`1px solid ${c.color}30`,
+                  }}>{t}</span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+        {/* 作者 */}
+        <div style={{
+          background:'var(--white,#fff)',borderRadius:16,padding:'22px 28px',
+          border:'1px solid rgba(28,21,9,0.07)',maxWidth:600,margin:'0 auto',
+          textAlign:'left',boxShadow:'0 2px 12px rgba(0,0,0,0.04)',
+          display:'flex',gap:14,alignItems:'flex-start',
+        }}>
+          <div style={{width:44,height:44,borderRadius:10,background:'var(--ink)',color:'var(--bg)',
+            display:'flex',alignItems:'center',justifyContent:'center',
+            fontFamily:'var(--serif)',fontSize:19,fontWeight:900,flexShrink:0}}>劉</div>
+          <div>
+            <div style={{fontFamily:'var(--serif)',fontSize:15,fontWeight:700,color:'var(--ink)',marginBottom:4}}>劉基（1311–1375），字伯溫</div>
+            <div style={{fontSize:13.5,color:'var(--ink2)',lineHeight:1.85}}>
+              元末明初，因厭倦黑暗政局棄官歸隱，著《郁離子》寄志。後助朱元璋建明，被譽為「吾之子房」。本課兩篇均為藉技藝故事批評時政、闡發處世之道的寓言。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ══════ 房屋圖解 (SVG interactive) ══════ */
+const PARTS = [
+  {id:'dong',name:'棟／甍',phonetic:'ㄇㄥˊ',desc:'屋脊，屋頂最高處的橫木。棟梁是否彎折，是判斷破屋能否修葺的關鍵。',
+   path:'M220,58 L280,58',stroke:'#8b2012',w:8,shape:'line',x:250,y:45},
+  {id:'liang',name:'梁',phonetic:'ㄌㄧㄤˊ',desc:'支撐屋頂的主要橫木，位於楹柱之上。「棟與梁皆朽且折矣，舉之則覆」。',
+   shape:'rect',rx:90,ry:112,rw:260,rh:12,fill:'#8b4513',x:220,y:106},
+  {id:'zhuo',name:'梲',phonetic:'ㄓㄨㄛˊ',desc:'梁上的短柱，用來支撐棟（屋脊），短者為梲。',
+   shape:'rect',rx:241,ry:68,rw:18,rh:44,fill:'#a0522d',x:253,y:60},
+  {id:'ji',name:'枅（斗栱）',phonetic:'ㄐㄧ',desc:'梁柱間的銜接結構，即斗栱。曲者為枅——彎曲的木材適合做此銜接件。',
+   shape:'bracket',x:160,y:112},
+  {id:'ying',name:'楹（柱）',phonetic:'ㄧㄥˊ',desc:'支撐屋梁的直立粗木，即柱子。直者為楹——筆直的木材最適合做柱。',
+   shape:'col',x1:100,y1:115,x2:100,y2:280,x:72,y:195},
+  {id:'ying2',name:'楹（柱）',phonetic:'ㄧㄥˊ',desc:'支撐屋梁的直立粗木，即柱子。直者為楹——筆直的木材最適合做柱。',
+   shape:'col2',x1:350,y1:115,x2:350,y2:280,x:358,y:195},
+  {id:'cui',name:'榱／椽／桷',phonetic:'ㄘㄨㄟ',desc:'承接屋頂面的斜向長木條（椽子），長者為榱，為桷。由屋脊斜向延伸至屋簷。',
+   shape:'rafter',x:250,y:75},
+  {id:'yi',name:'杙／栭',phonetic:'ㄧˋ／ㄦˊ',desc:'梁柱間較小的支撐構件。小者為杙為栭——小木料用在適合的位置同樣重要。',
+   shape:'small',x:150,y:118},
+];
+
+function HouseDiagram(){
+  const [hover,setHover] = useState(null);
+  const act = PARTS.find(p=>p.id===hover);
+
+  return(
+    <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:32,alignItems:'start'}}>
+      {/* SVG 圖 */}
+      <div style={{background:'var(--red-light)',borderRadius:20,padding:'28px',border:'1.5px solid var(--red-mid)'}}>
+        <div style={{fontSize:12,color:'var(--red)',letterSpacing:2,fontFamily:'var(--sans)',fontWeight:600,marginBottom:16}}>房屋結構圖　（點選部件查看說明）</div>
+        <svg viewBox="0 0 450 310" style={{width:'100%',fontFamily:'var(--sans)'}}>
+          {/* 地面 */}
+          <line x1="60" y1="285" x2="390" y2="285" stroke="#7a6a55" strokeWidth="2"/>
+          {/* 屋頂面（左右斜坡） */}
+          <polygon points="250,42 60,135 60,145 250,52 440,145 440,135"
+            fill="#c8a882" opacity="0.35" stroke="none"/>
+          {/* 瓦片紋理（裝飾） */}
+          {[0,1,2,3,4,5,6,7,8].map(i=>(
+            <line key={'tl'+i} x1={250-(i*24)} y1={52+(i*11)} x2={250-(i*24)-22} y2={52+(i*11)+10}
+              stroke="#a07828" strokeWidth="0.8" opacity="0.4"/>
+          ))}
+          {[0,1,2,3,4,5,6,7,8].map(i=>(
+            <line key={'tr'+i} x1={250+(i*24)} y1={52+(i*11)} x2={250+(i*24)+22} y2={52+(i*11)+10}
+              stroke="#a07828" strokeWidth="0.8" opacity="0.4"/>
+          ))}
+          {/* 榱/椽 左側斜木 */}
+          {[0,1,2,3,4,5].map(i=>(
+            <line key={'rl'+i} x1={250-(i*28)} y1={52+(i*12)} x2={250-(i*28)-12} y2={52+(i*12)+55}
+              stroke={hover==='cui'?'#e05a40':'#8b4513'} strokeWidth={hover==='cui'?3:1.5} opacity="0.7"
+              onMouseEnter={()=>setHover('cui')} onMouseLeave={()=>setHover(null)}
+              style={{cursor:'pointer'}}/>
+          ))}
+          {/* 榱/椽 右側斜木 */}
+          {[0,1,2,3,4,5].map(i=>(
+            <line key={'rr'+i} x1={250+(i*28)} y1={52+(i*12)} x2={250+(i*28)+12} y2={52+(i*12)+55}
+              stroke={hover==='cui'?'#e05a40':'#8b4513'} strokeWidth={hover==='cui'?3:1.5} opacity="0.7"
+              onMouseEnter={()=>setHover('cui')} onMouseLeave={()=>setHover(null)}
+              style={{cursor:'pointer'}}/>
+          ))}
+          {/* 梁 */}
+          <rect x="90" y="112" width="270" height="12" rx="3"
+            fill={hover==='liang'?'#e05a40':'#8b4513'}
+            onMouseEnter={()=>setHover('liang')} onMouseLeave={()=>setHover(null)}
+            style={{cursor:'pointer'}}/>
+          {/* 梲（梁上短柱） */}
+          <rect x="242" y="70" width="16" height="43" rx="2"
+            fill={hover==='zhuo'?'#e05a40':'#a0522d'}
+            onMouseEnter={()=>setHover('zhuo')} onMouseLeave={()=>setHover(null)}
+            style={{cursor:'pointer'}}/>
+          {/* 棟/甍 */}
+          <line x1="215" y1="52" x2="285" y2="52" stroke={hover==='dong'?'#e05a40':'#6b2d0e'} strokeWidth="8" strokeLinecap="round"
+            onMouseEnter={()=>setHover('dong')} onMouseLeave={()=>setHover(null)}
+            style={{cursor:'pointer'}}/>
+          {/* 楹柱 左 */}
+          <rect x="92" y="118" width="18" height="162" rx="3"
+            fill={hover==='ying'||hover==='ying2'?'#e05a40':'#6b4226'}
+            onMouseEnter={()=>setHover('ying')} onMouseLeave={()=>setHover(null)}
+            style={{cursor:'pointer'}}/>
+          {/* 楹柱 右 */}
+          <rect x="340" y="118" width="18" height="162" rx="3"
+            fill={hover==='ying'||hover==='ying2'?'#e05a40':'#6b4226'}
+            onMouseEnter={()=>setHover('ying2')} onMouseLeave={()=>setHover(null)}
+            style={{cursor:'pointer'}}/>
+          {/* 枅/斗栱 左 */}
+          <path d="M90,118 Q80,108 92,104 L110,104 Q122,108 112,118 Z"
+            fill={hover==='ji'?'#e05a40':'#9b6633'}
+            onMouseEnter={()=>setHover('ji')} onMouseLeave={()=>setHover(null)}
+            style={{cursor:'pointer'}}/>
+          {/* 枅/斗栱 右 */}
+          <path d="M340,118 Q330,108 342,104 L360,104 Q372,108 362,118 Z"
+            fill={hover==='ji'?'#e05a40':'#9b6633'}
+            onMouseEnter={()=>setHover('ji')} onMouseLeave={()=>setHover(null)}
+            style={{cursor:'pointer'}}/>
+          {/* 杙/栭 左內 */}
+          <rect x="148" y="108" width="10" height="16" rx="2"
+            fill={hover==='yi'?'#e05a40':'#b8860b'}
+            onMouseEnter={()=>setHover('yi')} onMouseLeave={()=>setHover(null)}
+            style={{cursor:'pointer'}}/>
+          {/* 杙/栭 右內 */}
+          <rect x="292" y="108" width="10" height="16" rx="2"
+            fill={hover==='yi'?'#e05a40':'#b8860b'}
+            onMouseEnter={()=>setHover('yi')} onMouseLeave={()=>setHover(null)}
+            style={{cursor:'pointer'}}/>
+          {/* 基礎/地板 */}
+          <rect x="80" y="278" width="290" height="8" rx="2" fill="#7a6a55" opacity="0.6"/>
+
+          {/* 標籤 */}
+          <text x="250" y="35" textAnchor="middle" fontSize="11" fill={hover==='dong'?'#e05a40':'#6b2d0e'} fontWeight="600">棟／甍</text>
+          <text x="250" y="56" textAnchor="start" dx="36" fontSize="10" fill={hover==='zhuo'?'#e05a40':'#8b4513'}>梲</text>
+          <text x="60" y="120" textAnchor="end" fontSize="10" fill={hover==='liang'?'#e05a40':'#8b4513'}>梁</text>
+          <text x="72" y="200" textAnchor="end" fontSize="10" fill={hover==='ying'?'#e05a40':'#6b4226'}>楹</text>
+          <text x="378" y="200" fontSize="10" fill={hover==='ying2'?'#e05a40':'#6b4226'}>楹</text>
+          <text x="77" y="108" textAnchor="end" fontSize="10" fill={hover==='ji'?'#e05a40':'#9b6633'}>枅</text>
+          <text x="144" y="108" textAnchor="end" fontSize="10" fill={hover==='yi'?'#e05a40':'#b8860b'}>栭</text>
+          <text x="62" y="148" textAnchor="end" fontSize="10" fill={hover==='cui'?'#e05a40':'#8b4513'}>榱／椽</text>
+        </svg>
+      </div>
+
+      {/* 說明欄 */}
+      <div>
+        {/* 說明卡 */}
+        <div style={{
+          minHeight:140,marginBottom:20,
+          background: act?'#8b2012':'rgba(28,21,9,0.04)',
+          borderRadius:16,padding:'22px 24px',transition:'all 0.25s',
+          border: act?'none':'1.5px dashed rgba(28,21,9,0.12)',
+        }}>
+          {act ? (
+            <div style={{animation:'fadeIn 0.2s ease',color:'#fff'}}>
+              <div style={{display:'flex',alignItems:'baseline',gap:10,marginBottom:8}}>
+                <span style={{fontFamily:'var(--serif)',fontSize:24,fontWeight:900}}>{act.name}</span>
+                <span style={{fontSize:14,opacity:0.75}}>{act.phonetic}</span>
+              </div>
+              <p style={{fontSize:15,lineHeight:1.85,opacity:0.9}}>{act.desc}</p>
+            </div>
+          ) : (
+            <div style={{display:'flex',alignItems:'center',justifyContent:'center',height:'100%',flexDirection:'column',gap:8,opacity:0.4}}>
+              <span style={{fontSize:28}}>👆</span>
+              <span style={{fontSize:14}}>點選圖中任一部件</span>
+            </div>
+          )}
+        </div>
+
+        {/* 部件清單 */}
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>
+          {[
+            {id:'dong',emoji:'🏠',name:'棟／甍',role:'屋脊橫木（最高）'},
+            {id:'liang',emoji:'━',name:'梁',role:'主要支撐橫木'},
+            {id:'zhuo',emoji:'┃',name:'梲',role:'梁上短柱'},
+            {id:'ji',emoji:'◤',name:'枅（斗栱）',role:'梁柱銜接件'},
+            {id:'ying',emoji:'｜',name:'楹（柱）',role:'直立支撐粗木'},
+            {id:'cui',emoji:'╱',name:'榱／椽／桷',role:'斜向屋頂長木'},
+            {id:'yi',emoji:'▪',name:'杙／栭',role:'較小支撐構件'},
+          ].map(p=>(
+            <div key={p.id}
+              onMouseEnter={()=>setHover(p.id)}
+              onMouseLeave={()=>setHover(null)}
+              style={{
+                padding:'10px 14px',borderRadius:12,cursor:'pointer',
+                background:hover===p.id?'#8b2012':'rgba(28,21,9,0.04)',
+                border:`1px solid ${hover===p.id?'#8b2012':'rgba(28,21,9,0.08)'}`,
+                transition:'all 0.18s',
+              }}>
+              <div style={{fontFamily:'var(--serif)',fontSize:14,fontWeight:700,
+                color:hover===p.id?'#fff':'var(--ink)',marginBottom:2}}>{p.name}</div>
+              <div style={{fontSize:12,color:hover===p.id?'rgba(255,255,255,0.75)':'var(--ink3)'}}>{p.role}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* 用材哲學 */}
+        <div style={{
+          marginTop:20,background:'var(--gold-light)',borderRadius:14,
+          padding:'18px 20px',border:'1px solid rgba(160,120,40,0.3)',
+        }}>
+          <div style={{fontSize:11,color:'var(--gold)',letterSpacing:2,fontWeight:700,marginBottom:10}}>用材哲學 → 用才之道</div>
+          {[
+            ['大者','棟梁','宏觀決策、統籌領導'],
+            ['小者','杙栭','細節執行、輔助支援'],
+            ['曲者','枅','靈活變通、轉折銜接'],
+            ['直者','楹','原則堅定、正直支撐'],
+            ['長者','榱','廣泛覆蓋、承擔全局'],
+            ['短者','梲','精準到位、填補空缺'],
+          ].map(([形,木,才],i)=>(
+            <div key={i} style={{display:'grid',gridTemplateColumns:'52px 52px 1fr',gap:8,alignItems:'center',
+              padding:'6px 0',borderBottom:i<5?'1px solid rgba(160,120,40,0.15)':'none'}}>
+              <span style={{fontSize:13,fontFamily:'var(--serif)',fontWeight:700,color:'var(--gold)'}}>{形}</span>
+              <span style={{fontSize:13,color:'var(--ink2)'}}>{木}</span>
+              <span style={{fontSize:12,color:'var(--ink3)'}}>{才}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ══════ 魯般頁 ══════ */
+function HousePage(){
+  return(
+    <section id="house" data-screen-label="02 魯般" style={{padding:'100px 0 80px',background:'var(--white,#fff)'}}>
+      <div style={{maxWidth:1000,margin:'0 auto',padding:'0 40px'}}>
+        <div style={{marginBottom:44}}>
+          <div style={{
+            display:'inline-flex',gap:8,alignItems:'center',
+            background:'var(--red-light)',border:'1px solid var(--red-mid)',
+            borderRadius:20,padding:'5px 16px',marginBottom:16,
+          }}>
+            <span>🏚️</span><span style={{fontSize:12,color:'var(--red)',letterSpacing:2,fontWeight:600}}>建築比喻 · 選才用才</span>
+          </div>
+          <h2 style={{fontFamily:'var(--serif)',fontSize:48,fontWeight:900,color:'var(--red)',letterSpacing:8,marginBottom:6}}>魯般</h2>
+          <div style={{width:48,height:3,background:'var(--red)',borderRadius:2}}/>
+        </div>
+
+        {/* 故事脈絡（精簡版） */}
+        <div style={{
+          background:'var(--red-light)',borderRadius:18,padding:'28px 36px',
+          border:'1.5px solid var(--red-mid)',borderLeft:'5px solid var(--red)',marginBottom:40,
+        }}>
+          <div style={{fontSize:11,color:'var(--red)',letterSpacing:3,fontWeight:700,marginBottom:14}}>故事脈絡</div>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:16}}>
+            {[
+              {step:'①見壞宅',icon:'😢',text:'郁離子之市，見壞宅而哭之慟——不是真的悲嘆房屋，而是悲嘆元朝',color:'#c0392b'},
+              {step:'②論修葺',icon:'🪵',text:'修葺需巧匠＋良材：間其蠹腐、各材適用、不小材大用、不大材小用',color:'#8b2012'},
+              {step:'③嘆無才',icon:'🔥',text:'良材剪為樵薪，雖有魯般、王爾不能施巧——吾何為而不悲也？',color:'#6b0f0a'},
+            ].map((s,i)=>(
+              <div key={i} style={{background:'rgba(255,255,255,0.7)',borderRadius:12,padding:'18px'}}>
+                <div style={{fontSize:24,marginBottom:8}}>{s.icon}</div>
+                <div style={{fontSize:12,color:s.color,fontWeight:700,letterSpacing:1,marginBottom:6}}>{s.step}</div>
+                <div style={{fontSize:14,color:'var(--ink2)',lineHeight:1.75}}>{s.text}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* 比喻對照 */}
+        <div style={{marginBottom:40}}>
+          <div style={{fontSize:13,color:'var(--ink3)',letterSpacing:1,fontWeight:600,marginBottom:16,textTransform:'uppercase'}}>比喻對照表</div>
+          <div style={{display:'grid',gridTemplateColumns:'1fr auto 1fr',gap:0,alignItems:'center'}}>
+            {[
+              ['壞宅（破屋）','→','腐敗的元朝朝廷'],
+              ['魯般、王爾（巧匠）','→','治國良才、能臣'],
+              ['棟梁皆朽且折','→','朝廷根基已爛，無可救藥'],
+              ['各材適用','→','人各有才，適才適所'],
+              ['不束椽以為楹','→','不可小材大用'],
+              ['不斫柱以為椽','→','不可大材小用'],
+              ['良材剪為樵薪','→','良才遭糟蹋浪費（全篇痛點）'],
+            ].map(([lit,arr,meta],i)=>(
+              <React.Fragment key={i}>
+                <div style={{
+                  padding:'12px 18px',background:'var(--red-light)',
+                  borderRadius:i===0?'12px 12px 0 0':i===6?'0 0 12px 12px':'0',
+                  borderBottom:i<6?'1px solid var(--red-mid)':'none',
+                  fontFamily:'var(--serif)',fontSize:15,color:'var(--red)',fontWeight:600,
+                }}>{lit}</div>
+                <div style={{padding:'0 14px',fontSize:18,color:'var(--red)',textAlign:'center'}}>{arr}</div>
+                <div style={{
+                  padding:'12px 18px',background:'rgba(28,21,9,0.04)',
+                  borderRadius:i===0?'12px 12px 0 0':i===6?'0 0 12px 12px':'0',
+                  borderBottom:i<6?'1px solid rgba(28,21,9,0.07)':'none',
+                  fontSize:14,color:'var(--ink2)',
+                  fontWeight:i===6?700:'normal',
+                  color:i===6?'var(--red)':'var(--ink2)',
+                }}>{meta}</div>
+              </React.Fragment>
+            ))}
+          </div>
+        </div>
+
+        {/* 房屋圖解 */}
+        <div style={{marginBottom:16}}>
+          <div style={{fontSize:13,color:'var(--ink3)',letterSpacing:1,fontWeight:600,marginBottom:20,textTransform:'uppercase'}}>房屋部件圖解</div>
+          <HouseDiagram/>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ══════ 農耕視覺化 ══════ */
+function CropCompare(){
+  const [show,setShow] = useState('both');
+  return(
+    <div style={{marginBottom:36}}>
+      <div style={{fontSize:11,color:'var(--green)',letterSpacing:3,fontWeight:700,marginBottom:16}}>稻 vs 黍 — 為何重要？</div>
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:20}}>
+        {[
+          {name:'稻',emoji:'🌾',phonetic:'ㄉㄠˋ',color:'#2d5a27',bg:'var(--green-light)',bd:'var(--green-mid)',
+           env:'需要水田、濕潤環境，澇年易受害，旱年反而豐收',
+           text:'善農者堅持種稻——旱年大豐收，補回三年澇損',
+           tag:'善農者的選擇'},
+          {name:'黍',emoji:'🌿',phonetic:'ㄕㄨˇ',color:'#a07828',bg:'var(--gold-light)',bd:'rgba(160,120,40,0.3)',
+           env:'耐旱、適合在缺水乾燥地種植，澇年亦可受災',
+           text:'眾人建議改種黍——善農者弗對，仍其舊',
+           tag:'眾人的「建議」'},
+        ].map(c=>(
+          <div key={c.name} style={{background:c.bg,borderRadius:16,padding:'24px',border:`1.5px solid ${c.bd}`}}>
+            <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:12}}>
+              <span style={{fontSize:32}}>{c.emoji}</span>
+              <div>
+                <span style={{fontFamily:'var(--serif)',fontSize:28,fontWeight:900,color:c.color}}>{c.name}</span>
+                <span style={{fontSize:13,color:c.color,opacity:0.7,marginLeft:6}}>{c.phonetic}</span>
+              </div>
+              <span style={{
+                marginLeft:'auto',fontSize:10,padding:'3px 10px',borderRadius:10,
+                background:c.color,color:'#fff',letterSpacing:0.5,
+              }}>{c.tag}</span>
+            </div>
+            <div style={{
+              background:'rgba(255,255,255,0.6)',borderRadius:10,padding:'12px 14px',marginBottom:10,
+              fontSize:13,color:'var(--ink2)',lineHeight:1.7,
+            }}>🌱 {c.env}</div>
+            <div style={{fontSize:14,color:c.color,fontWeight:600,lineHeight:1.7}}>{c.text}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* 鄙人時間軸 */
+function Timeline(){
+  const [hov,setHov] = useState(null);
+  const events=[
+    {y:'第1-3年',act:'學為蓋（雨傘）',result:'三年藝成',crisis:'大旱來！',bad:'蓋無所用',decision:'棄而為桔槔',color:'#2d5a27',emoji:'☂️',ok:false},
+    {y:'第4-6年',act:'學為桔槔',result:'又三年藝成',crisis:'大雨來！',bad:'桔槔無所用',decision:'還為蓋焉',color:'#2d5a27',emoji:'🪣',ok:false},
+    {y:'未幾',act:'（再持傘）',result:'—',crisis:'盜起！戰亂！',bad:'鮮有用蓋者',decision:'欲學為兵',color:'#8b2012',emoji:'⚔️',ok:false},
+    {y:'此時',act:'欲學兵器',result:'—',crisis:'—',bad:'則老矣',decision:'一無所成',color:'#8b2012',emoji:'👴',ok:false},
+  ];
+  return(
+    <div style={{background:'rgba(28,21,9,0.03)',borderRadius:18,padding:'28px',border:'1px solid rgba(28,21,9,0.08)',marginBottom:28}}>
+      <div style={{fontSize:11,color:'var(--green)',letterSpacing:3,fontWeight:700,marginBottom:20}}>鄙人事件時間軸</div>
+      <div style={{display:'flex',flexDirection:'column',gap:0}}>
+        {events.map((e,i)=>(
+          <div key={i} style={{display:'grid',gridTemplateColumns:'80px 24px 1fr',gap:'0 12px',alignItems:'stretch'}}>
+            {/* 時間 */}
+            <div style={{textAlign:'right',padding:'12px 0',fontSize:12,color:'var(--ink3)',fontWeight:600,lineHeight:1.4,alignSelf:'center'}}>{e.y}</div>
+            {/* 線 */}
+            <div style={{display:'flex',flexDirection:'column',alignItems:'center'}}>
+              <div style={{width:2,flex:1,background:'rgba(28,21,9,0.1)',minHeight:i===0?16:0}}/>
+              <div style={{
+                width:22,height:22,borderRadius:50,border:`2px solid ${e.color}`,
+                background:e.color,display:'flex',alignItems:'center',justifyContent:'center',
+                fontSize:13,flexShrink:0,
+              }}><span style={{fontSize:11}}>{e.emoji}</span></div>
+              <div style={{width:2,flex:1,background:'rgba(28,21,9,0.1)',minHeight:i===events.length-1?16:0}}/>
+            </div>
+            {/* 內容 */}
+            <div style={{padding:'8px 0 8px 0'}}>
+              <div style={{
+                background:'rgba(255,255,255,0.8)',borderRadius:12,padding:'12px 16px',
+                border:`1px solid ${e.color}25`,
+              }}>
+                <div style={{fontFamily:'var(--serif)',fontSize:14,fontWeight:700,color:e.color,marginBottom:4}}>{e.act}</div>
+                {e.crisis!=='—' && <div style={{fontSize:13,color:'#8b2012',marginBottom:3}}>⚡ {e.crisis} → {e.bad}</div>}
+                <div style={{fontSize:13,color:'var(--ink3)'}}>{e.decision}</div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div style={{
+        marginTop:16,background:'#8b2012',borderRadius:12,padding:'14px 18px',
+        color:'#fff',fontSize:14,textAlign:'center',fontFamily:'var(--serif)',fontWeight:700,
+      }}>結局：追了六年趨勢，卻老而無成——永遠慢一步</div>
+    </div>
+  );
+}
+
+/* 善農者對比 */
+function FarmerCompare(){
+  return(
+    <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:18,marginBottom:28}}>
+      {[
+        {name:'鄙人',emoji:'😰',color:'#8b2012',bg:'var(--red-light)',bd:'var(--red-mid)',
+         style:'隨波逐流',
+         points:['見別人用什麼就學什麼','每次轉行都晚趨勢一步','缺乏深度積累，淺嘗即棄','最終老而無成'],
+         quote:'欲學為兵，則老矣'},
+        {name:'粵之善農者',emoji:'🧑‍🌾',color:'#2d5a27',bg:'var(--green-light)',bd:'var(--green-mid)',
+         style:'堅守遠見',
+         points:['連遭三年水澇仍種稻','面對眾人建議：弗對','深信旱澇循環的自然規律','最終大旱三年，大豐收'],
+         quote:'償所歉而贏焉'},
+      ].map(c=>(
+        <div key={c.name} style={{background:c.bg,borderRadius:16,padding:'24px',border:`1.5px solid ${c.bd}`}}>
+          <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:14}}>
+            <span style={{fontSize:28}}>{c.emoji}</span>
+            <div>
+              <div style={{fontFamily:'var(--serif)',fontSize:18,fontWeight:900,color:c.color}}>{c.name}</div>
+              <div style={{fontSize:11,color:c.color,opacity:0.75,letterSpacing:1}}>{c.style}</div>
+            </div>
+          </div>
+          {c.points.map((p,i)=>(
+            <div key={i} style={{display:'flex',gap:8,marginBottom:8,fontSize:14,color:'var(--ink2)',lineHeight:1.65}}>
+              <span style={{color:c.color,flexShrink:0}}>{i===c.points.length-1?'→':'▸'}</span>{p}
+            </div>
+          ))}
+          <div style={{
+            marginTop:14,background:c.color,color:'#fff',
+            borderRadius:10,padding:'10px 14px',
+            fontFamily:'var(--serif)',fontSize:14,fontWeight:700,textAlign:'center',
+          }}>「{c.quote}」</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ══════ 鄙人學蓋頁 ══════ */
+function FarmPage(){
+  return(
+    <section id="farm" data-screen-label="03 鄙人學蓋" style={{padding:'100px 0 80px',background:'var(--bg)'}}>
+      <div style={{maxWidth:1000,margin:'0 auto',padding:'0 40px'}}>
+        <div style={{marginBottom:44}}>
+          <div style={{
+            display:'inline-flex',gap:8,alignItems:'center',
+            background:'var(--green-light)',border:'1px solid var(--green-mid)',
+            borderRadius:20,padding:'5px 16px',marginBottom:16,
+          }}>
+            <span>☂️</span><span style={{fontSize:12,color:'var(--green)',letterSpacing:2,fontWeight:600}}>技藝 · 遠見堅守</span>
+          </div>
+          <h2 style={{fontFamily:'var(--serif)',fontSize:48,fontWeight:900,color:'var(--green)',letterSpacing:8,marginBottom:6}}>鄙人學蓋</h2>
+          <div style={{width:48,height:3,background:'var(--green)',borderRadius:2}}/>
+        </div>
+
+        {/* 三層論述 */}
+        <div style={{
+          background:'var(--green-light)',borderRadius:18,padding:'28px 36px',
+          border:'1.5px solid var(--green-mid)',borderLeft:'5px solid var(--green)',marginBottom:36,
+        }}>
+          <div style={{fontSize:11,color:'var(--green)',letterSpacing:3,fontWeight:700,marginBottom:14}}>論述結構</div>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:14}}>
+            {[
+              {step:'①鄙人故事',icon:'☂️',text:'學傘→旱→改學桔槔→雨→還學傘→戰→欲學兵器→老矣',note:'提出問題'},
+              {step:'②漢之老郎',icon:'👴',text:'顏駟三朝不受重用——天時不助有命運成分，但不能全推給天命',note:'部分歸天命'},
+              {step:'③善農者＋名言',icon:'🌾',text:'種稻三澇仍堅持→大旱大豐收。「旱斯具舟，熱斯具裘」',note:'核心：遠見堅守'},
+            ].map((s,i)=>(
+              <div key={i} style={{background:'rgba(255,255,255,0.7)',borderRadius:12,padding:'16px'}}>
+                <div style={{fontSize:22,marginBottom:8}}>{s.icon}</div>
+                <div style={{fontSize:11,color:'var(--green)',fontWeight:700,letterSpacing:1,marginBottom:4}}>{s.step}</div>
+                <div style={{fontSize:13.5,color:'var(--ink2)',lineHeight:1.75,marginBottom:8}}>{s.text}</div>
+                <div style={{
+                  fontSize:11,background:'var(--green)',color:'#fff',
+                  display:'inline-block',padding:'2px 10px',borderRadius:10,letterSpacing:0.5,
+                }}>{s.note}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <Timeline/>
+        <FarmerCompare/>
+        <CropCompare/>
+
+        {/* 旱斯具舟 */}
+        <div style={{
+          background:'#1c1509',borderRadius:18,padding:'32px 36px',
+        }}>
+          <div style={{textAlign:'center',marginBottom:24}}>
+            <div style={{fontFamily:'var(--serif)',fontSize:26,fontWeight:900,color:'#faf6ef',letterSpacing:4,marginBottom:6}}>
+              旱斯具舟，熱斯具裘
+            </div>
+            <div style={{fontSize:13,color:'rgba(250,246,239,0.5)',letterSpacing:2}}>天下之名言</div>
+          </div>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16,marginBottom:20}}>
+            {[
+              {icon:'🌵',cond:'旱（乾旱）',prep:'具舟（備好船）',why:'旱後必澇，提前備船'},
+              {icon:'☀️',cond:'熱（炎熱）',prep:'具裘（備好皮衣）',why:'熱後必寒，提前備暖'},
+            ].map((r,i)=>(
+              <div key={i} style={{
+                background:'rgba(255,255,255,0.07)',borderRadius:14,padding:'20px',
+                border:'1px solid rgba(255,255,255,0.1)',textAlign:'center',
+              }}>
+                <div style={{fontSize:32,marginBottom:8}}>{r.icon}</div>
+                <div style={{fontFamily:'var(--serif)',fontSize:15,color:'#faf6ef',fontWeight:700,marginBottom:4}}>{r.cond}</div>
+                <div style={{fontSize:18,color:'#5baa4f',fontWeight:700,marginBottom:6}}>↓ {r.prep}</div>
+                <div style={{fontSize:13,color:'rgba(250,246,239,0.6)'}}>{r.why}</div>
+              </div>
+            ))}
+          </div>
+          <div style={{
+            background:'rgba(160,120,40,0.2)',borderRadius:12,padding:'16px 20px',
+            fontSize:14,color:'rgba(250,246,239,0.85)',lineHeight:1.85,
+            border:'1px solid rgba(160,120,40,0.3)',textAlign:'center',
+          }}>
+            核心精神：<strong style={{color:'#d4a94a'}}>居安思危，逆向思維，提前布局</strong>——
+            而非像鄙人一樣被動跟隨眼前趨勢，永遠落後一步
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ══════ 主題統整 ══════ */
+function ThemesPage(){
+  const [open,setOpen] = useState(null);
+  const themes=[
+    {icon:'🪵',title:'大小材各有其用，適才適所',story:'魯般',c:'#e06050',
+     text:'大者棟梁、小者杙栭、曲者枅、直者楹——無論材料形態，各有最適合的用途。',
+     modern:'別人都在讀熱門科系？先認識自己是「棟梁型」還是「杙栭型」的人才，放對位置才能發揮最大效益。'},
+    {icon:'🔥',title:'良材剪為樵薪——人才受辱是最大悲劇',story:'魯般',c:'#e06050',
+     text:'再好的木材，被砍來當柴燒，就是浪費。再有才能的人，放在錯誤位置也是悲劇。',
+     modern:'少子化時代每個人才都更稀缺，制度設計若不能讓人才適得其所，損失比以往更大。'},
+    {icon:'☂️',title:'隨波逐流，永遠慢一步',story:'鄙人學蓋',c:'#5baa4f',
+     text:'鄙人每次轉行都比趨勢慢三年，最終老而無成。缺乏深度，永遠追趕，永遠落後。',
+     modern:'今天學AI、明天學元宇宙——每次都是追，每次都晚了。沒有深度積累，樣樣通樣樣鬆。'},
+    {icon:'⛵',title:'旱斯具舟——居安思危，逆向布局',story:'鄙人學蓋',c:'#5baa4f',
+     text:'善農者三年澇災仍種稻，基於對規律的深刻認識，提前為「相反的情況」做準備。',
+     modern:'AI興盛時，更要培養「人性」技能：創意、溝通、判斷力——這正是「熱斯具裘」的現代版。'},
+  ];
+  return(
+    <section id="themes" data-screen-label="04 主題統整" style={{padding:'100px 0',background:'#1c1509'}}>
+      <div style={{maxWidth:960,margin:'0 auto',padding:'0 40px'}}>
+        <div style={{textAlign:'center',marginBottom:52}}>
+          <div style={{
+            display:'inline-block',padding:'4px 18px',marginBottom:16,
+            border:'1px solid rgba(160,120,40,0.4)',borderRadius:20,
+            color:'var(--gold)',fontSize:12,letterSpacing:3,
+          }}>SYNTHESIS</div>
+          <h2 style={{fontFamily:'var(--serif)',fontSize:44,fontWeight:900,color:'#faf6ef',letterSpacing:5}}>主題統整</h2>
+        </div>
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:14,marginBottom:44}}>
+          {themes.map((t,i)=>(
+            <div key={i} onClick={()=>setOpen(open===i?null:i)} style={{
+              background:'rgba(255,255,255,0.05)',borderRadius:16,padding:'26px 28px',
+              cursor:'pointer',transition:'background 0.2s',
+              border:`1px solid ${open===i?t.c+'60':'rgba(255,255,255,0.08)'}`,
+            }}
+            onMouseEnter={e=>e.currentTarget.style.background='rgba(255,255,255,0.09)'}
+            onMouseLeave={e=>e.currentTarget.style.background=open===i?'rgba(255,255,255,0.08)':'rgba(255,255,255,0.05)'}
+            >
+              <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:12}}>
+                <span style={{fontSize:26}}>{t.icon}</span>
+                <span style={{fontSize:10,color:t.c,border:`1px solid ${t.c}50`,borderRadius:10,padding:'2px 10px'}}>{t.story}</span>
+              </div>
+              <div style={{fontFamily:'var(--serif)',fontSize:16,color:'#faf6ef',fontWeight:700,marginBottom:10}}>{t.title}</div>
+              <div style={{fontSize:13.5,color:'rgba(250,246,239,0.6)',lineHeight:1.75}}>{t.text}</div>
+              {open===i && (
+                <div style={{marginTop:14,paddingTop:14,borderTop:'1px solid rgba(255,255,255,0.1)',
+                  fontSize:13.5,color:t.c,lineHeight:1.75,animation:'fadeIn 0.18s ease'}}>
+                  💡 {t.modern}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+        {/* 對照表 */}
+        <div style={{
+          background:'rgba(255,255,255,0.04)',borderRadius:18,
+          border:'1px solid rgba(255,255,255,0.08)',padding:'32px 36px',marginBottom:36,
+        }}>
+          <div style={{textAlign:'center',fontFamily:'var(--serif)',fontSize:19,color:'#faf6ef',fontWeight:700,marginBottom:24}}>兩篇核心對照</div>
+          <div style={{overflowX:'auto'}}>
+            <table style={{width:'100%',borderCollapse:'collapse',fontSize:14}}>
+              <thead>
+                <tr>{['','〈魯般〉','〈鄙人學蓋〉'].map((h,i)=>(
+                  <th key={i} style={{padding:'10px 18px',textAlign:i===0?'left':'center',
+                    color:i===0?'rgba(250,246,239,0.35)':i===1?'#e06050':'#5baa4f',
+                    fontFamily:'var(--serif)',fontSize:15,fontWeight:700,
+                    borderBottom:'1px solid rgba(255,255,255,0.1)'}}>{h}</th>
+                ))}</tr>
+              </thead>
+              <tbody>
+                {[
+                  ['主角','郁離子（觀察評論者）','鄭之鄙人（技藝學習者）'],
+                  ['核心場景','見壞宅→論修葺之道','追趨勢三轉→老矣'],
+                  ['反面教材','良材剪為樵薪','鄙人年年追趕，終老無成'],
+                  ['正面典範','魯般：良材各適其用','善農者：旱斯具舟，堅守種稻'],
+                  ['點題名言','「非空中而液身者，無所不用」','「旱斯具舟，熱斯具裘」'],
+                  ['現代啟示','識才、選才、用才，適才適所','培養遠見，深耕本業，勿追趨勢'],
+                ].map((r,i)=>(
+                  <tr key={i} style={{borderBottom:'1px solid rgba(255,255,255,0.05)'}}>
+                    {r.map((c,j)=>(
+                      <td key={j} style={{padding:'12px 18px',textAlign:j===0?'left':'center',
+                        color:j===0?'rgba(250,246,239,0.4)':'rgba(250,246,239,0.8)',lineHeight:1.6}}>{c}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        {/* 少子化 */}
+        <div style={{
+          background:'linear-gradient(135deg,rgba(139,32,18,0.18),rgba(45,90,39,0.18))',
+          borderRadius:18,padding:'32px 36px',border:'1px solid rgba(255,255,255,0.08)',
+        }}>
+          <div style={{fontSize:11,color:'var(--gold)',letterSpacing:3,marginBottom:12,fontWeight:600}}>現代議題</div>
+          <h3 style={{fontFamily:'var(--serif)',fontSize:20,color:'#faf6ef',fontWeight:700,marginBottom:18}}>
+            少子化時代：你是「棟梁」還是「追傘的鄙人」？
+          </h3>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:14,marginBottom:18}}>
+            {[
+              {c:'#e06050',q:'〈魯般〉的問',a:'你是哪種「材」？大小曲直長短各有最適合的位置，先認識自己，再選方向。少子化使每個人才都稀缺，放對位置才不是浪費。'},
+              {c:'#5baa4f',q:'〈鄙人學蓋〉的問',a:'你在追趨勢還是培養遠見？AI熱時，「人性技能」（溝通、判斷、創意）反而更稀缺——這正是「旱斯具舟」的邏輯。'},
+            ].map((d,i)=>(
+              <div key={i} style={{background:'rgba(255,255,255,0.06)',borderRadius:14,padding:'20px',border:`1px solid ${d.c}35`}}>
+                <div style={{fontSize:14,fontWeight:700,color:d.c,marginBottom:8,fontFamily:'var(--serif)'}}>{d.q}</div>
+                <div style={{fontSize:13.5,color:'rgba(250,246,239,0.7)',lineHeight:1.8}}>{d.a}</div>
+              </div>
+            ))}
+          </div>
+          <div style={{background:'rgba(160,120,40,0.18)',borderRadius:12,padding:'16px 20px',
+            fontSize:14,color:'rgba(250,246,239,0.85)',lineHeight:1.85,
+            border:'1px solid rgba(160,120,40,0.3)',textAlign:'center'}}>
+            郁離子的答案：<strong style={{color:'#d4a94a'}}>認識自己的材性（〈魯般〉）+ 培養遠見深耕本業（〈鄙人〉）</strong>——兩者缺一不可
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ══════ 測驗 ══════ */
+const QUIZ=[
+  {q:"〈魯般〉中，郁離子「見壞宅而哭之慟」，他真正悲傷的原因是？",
+   opts:["房屋建築設計不良，他感到可惜","藉壞宅比喻元朝腐敗，悲嘆良才凋零","哭泣是因為他自己的房子也壞了","他悲嘆魯般、王爾等巧匠已去世"],
+   ans:1,exp:"郁離子並非真的哭房屋，壞宅比喻腐敗的元朝，魯般王爾比喻治國良才，「吾何為而不悲也」——他悲的是國事，是人才的凋零與浪費。"},
+  {q:"「不束椽以為楹，不斫柱以為椽」兩句的意思是？",
+   opts:["椽和楹可以靈活互換","既不可小材大用，也不可大材小用","楹柱要比椽木更耐用","工匠不應隨意裁切木材"],
+   ans:1,exp:"束椽為楹=把細椽捆成柱用=小材大用；斫柱為椽=把大柱砍小當椽=大材小用。合言：材料（人才）必須放在最適合的位置。"},
+  {q:"「大者為棟為梁，小者為杙為栭，曲者為枅，直者為楹」強調什麼？",
+   opts:["建材一定要又大又直才好","木材種類越多越好","各種材料各有適合的用途，物盡其用","木匠要有多種技術"],
+   ans:2,exp:"六組對比說明：無論大小、曲直、長短，皆有適合的用途——比喻用人：人各有才，適才適所，才能物盡其用，人盡其才。"},
+  {q:"「桂、樟、柟、櫨，剪為樵薪」在文中比喻什麼？",
+   opts:["良材被充分利用，物盡其用","優質木材被當柴燒，比喻良才被糟蹋浪費","取暖比建屋更重要","工匠不懂得挑選木材"],
+   ans:1,exp:"這是全篇情感最激烈之處：良材（比喻人才）被當柴燒！「雖有魯般、王爾不能輒施其巧」——再好的巧匠面對這局面也束手無策，這正是郁離子哭泣的根本原因。"},
+  {q:"〈鄙人學蓋〉中，「蓋」是指什麼？",
+   opts:["覆蓋農作物的草土","雨傘","房子的屋蓋（屋頂）","一種農業灌溉工具"],
+   ans:1,exp:"「蓋」在此篇指雨傘。「鄭之鄙人學為蓋」——學習製作雨傘。旱時傘無用，才去改學桔槔（取水工具）。"},
+  {q:"鄙人一生的轉行順序正確的是？",
+   opts:["學桔槔→學傘→欲學兵器→老矣","學傘→旱→學桔槔→雨→還學傘→戰→欲學兵→老矣","學兵器→學傘→學桔槔→老矣","學傘→學桔槔→學農耕→老矣"],
+   ans:1,exp:"正確：學傘三年→大旱棄傘學桔槔→學桔槔三年→大雨棄桔槔還學傘→戰亂起傘無用欲學兵→則老矣。每次轉行都晚一步。"},
+  {q:"郁離子引「粵之善農者」與鄙人對比，善農者的做法是？",
+   opts:["遇澇就改種黍，遇旱再改回稻，非常靈活","連遭三年澇災，眾人勸改，他弗對仍種稻，最終旱年大豐收","聽從眾人建議改種黍，成功賺到錢","看天氣預報決定要種稻還是黍"],
+   ans:1,exp:"善農者「弗對，而仍其舊」——面對三年澇災和眾人建議，他沉默地堅持。旱年大豐收「償所歉而贏焉」，補回三年損失還有盈餘。與鄙人的隨波逐流形成鮮明對比。"},
+  {q:"「旱斯具舟，熱斯具裘」的核心精神是？",
+   opts:["等到旱了再買船，熱了再買皮衣","乾旱時先準備船，天熱時先備好皮衣——居安思危，逆向布局","天氣預報很重要，要隨時更新準備","旱年要省水，熱天要搧風"],
+   ans:1,exp:"旱時備船，是因為旱後必澇；熱時備裘，是因為熱後必寒。精神是：居安思危，逆向思維——提前為相反的情況做準備，而非像鄙人一樣被動追趕眼前趨勢。"},
+  {q:"郁離子說「藝事由己之學，雖失時在命，而不可盡謂非己」，意思是？",
+   opts:["所有失敗都是命運，和努力無關","學習技藝是自己能決定的；錯失時機有天命成分，但不能全推給天命","天才靠天份，努力沒用","只要努力，時機不重要"],
+   ans:1,exp:"郁離子區分「天」（時機命運）與「己」（自身選擇）：時機有命，但選擇深耕還是追趕、有無遠見——這是自己的責任，不能全推給命運。"},
+  {q:"以「旱斯具舟，熱斯具裘」的邏輯，AI盛行的今天，哪種技能最值得培養？",
+   opts:["最熱門的AI工具操作","更多程式語言","人際溝通、批判思考、創意判斷等「人性」技能","所有技能都要同時學"],
+   ans:2,exp:"「旱斯具舟」：AI熱盛時，正是準備「AI無法取代」能力的時機——人際溝通、創意思考、道德判斷。這些「人性」技能在AI時代反而更稀缺，就是現代版的「旱斯具舟」。"},
+];
+
+function QuizPage(){
+  const [cur,setCur]=useState(0);
+  const [sel,setSel]=useState(null);
+  const [answers,setAnswers]=useState([]);
+  const [done,setDone]=useState(false);
+  const q=QUIZ[cur];
+  const score=answers.filter((a,i)=>a===QUIZ[i].ans).length;
+  const pick=idx=>{ if(sel!==null) return; setSel(idx); };
+  const next=()=>{
+    const na=[...answers,sel];
+    setAnswers(na);
+    if(cur+1>=QUIZ.length) setDone(true);
+    else{ setCur(cur+1); setSel(null); }
+  };
+  const reset=()=>{ setCur(0); setSel(null); setAnswers([]); setDone(false); };
+  const sc=score>=8?'var(--green)':score>=6?'var(--gold)':'var(--red)';
+  const sm=score>=8?'🏆 完全掌握':score>=6?'👍 良好':score>=4?'📖 繼續加油':'📚 建議複習';
+  return(
+    <section id="quiz" data-screen-label="05 小測驗" style={{padding:'100px 0 120px',background:'var(--white,#fff)'}}>
+      <div style={{maxWidth:720,margin:'0 auto',padding:'0 40px'}}>
+        <div style={{textAlign:'center',marginBottom:44}}>
+          <div style={{display:'inline-block',padding:'4px 18px',marginBottom:16,
+            background:'var(--gold-light)',border:'1px solid rgba(160,120,40,0.3)',
+            borderRadius:20,color:'var(--gold)',fontSize:12,letterSpacing:3}}>SELF CHECK</div>
+          <h2 style={{fontFamily:'var(--serif)',fontSize:38,fontWeight:900,color:'var(--ink)',letterSpacing:5}}>課文小測驗</h2>
+          <p style={{color:'var(--ink3)',fontSize:15,marginTop:8}}>共 10 題，完全依據真實課文</p>
+        </div>
+        {!done?(
+          <div style={{background:'var(--bg)',borderRadius:22,padding:'40px 44px',
+            boxShadow:'0 4px 28px rgba(0,0,0,0.07)',border:'1px solid rgba(28,21,9,0.06)'}}>
+            <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:20}}>
+              <span style={{fontSize:13,color:'var(--ink3)',whiteSpace:'nowrap'}}>第 {cur+1} / {QUIZ.length} 題</span>
+              <div style={{flex:1,height:4,background:'rgba(28,21,9,0.08)',borderRadius:2}}>
+                <div style={{width:`${(cur/QUIZ.length)*100}%`,height:'100%',background:'var(--gold)',borderRadius:2,transition:'width 0.4s'}}/>
+              </div>
+            </div>
+            <p style={{fontFamily:'var(--serif)',fontSize:18,color:'var(--ink)',lineHeight:1.85,marginBottom:26,fontWeight:600}}>
+              {cur+1}. {q.q}
+            </p>
+            <div style={{display:'flex',flexDirection:'column',gap:10,marginBottom:24}}>
+              {q.opts.map((opt,idx)=>{
+                let bg='rgba(28,21,9,0.04)',bd='1.5px solid rgba(28,21,9,0.08)',co='var(--ink2)';
+                if(sel!==null){
+                  if(idx===q.ans){bg='var(--green-light)';bd=`1.5px solid var(--green)`;co='var(--green)';}
+                  else if(idx===sel){bg='var(--red-light)';bd=`1.5px solid var(--red)`;co='var(--red)';}
+                }
+                return(
+                  <button key={idx} onClick={()=>pick(idx)} style={{
+                    background:bg,border:bd,borderRadius:12,padding:'14px 18px',
+                    textAlign:'left',cursor:sel?'default':'pointer',
+                    fontFamily:'var(--sans)',fontSize:14.5,color:co,lineHeight:1.65,
+                    transition:'all 0.18s',display:'flex',gap:12,alignItems:'flex-start',
+                  }}
+                  onMouseEnter={e=>{if(sel===null)e.currentTarget.style.background='rgba(28,21,9,0.07)';}}
+                  onMouseLeave={e=>{if(sel===null)e.currentTarget.style.background=bg;}}
+                  >
+                    <span style={{
+                      width:23,height:23,borderRadius:50,flexShrink:0,
+                      background:idx===q.ans&&sel!==null?'var(--green)':idx===sel&&sel!==q.ans?'var(--red)':'rgba(28,21,9,0.1)',
+                      color:(idx===q.ans||idx===sel)&&sel!==null?'#fff':'var(--ink3)',
+                      display:'flex',alignItems:'center',justifyContent:'center',
+                      fontSize:11,fontWeight:700,marginTop:1,
+                    }}>{idx===q.ans&&sel!==null?'✓':idx===sel&&sel!==q.ans?'✕':String.fromCharCode(65+idx)}</span>
+                    {opt}
+                  </button>
+                );
+              })}
+            </div>
+            {sel!==null&&(
+              <>
+                <div style={{background:'var(--gold-light)',border:'1px solid rgba(160,120,40,0.28)',
+                  borderRadius:11,padding:'14px 18px',marginBottom:18,animation:'fadeIn 0.2s ease'}}>
+                  <div style={{fontSize:10,color:'var(--gold)',fontWeight:700,letterSpacing:2,marginBottom:6}}>解　析</div>
+                  <div style={{fontSize:13.5,color:'var(--ink2)',lineHeight:1.85}}>{q.exp}</div>
+                </div>
+                <button onClick={next} style={{
+                  width:'100%',padding:'14px',background:'var(--ink)',color:'var(--bg)',
+                  border:'none',borderRadius:12,cursor:'pointer',
+                  fontFamily:'var(--sans)',fontSize:15,fontWeight:700,transition:'opacity 0.2s',
+                }}
+                onMouseEnter={e=>e.currentTarget.style.opacity='0.8'}
+                onMouseLeave={e=>e.currentTarget.style.opacity='1'}
+                >{cur+1<QUIZ.length?'下一題 →':'查看成績'}</button>
+              </>
+            )}
+          </div>
+        ):(
+          <div style={{background:'var(--bg)',borderRadius:22,padding:'52px 44px',
+            boxShadow:'0 4px 28px rgba(0,0,0,0.07)',textAlign:'center'}}>
+            <div style={{fontSize:56,marginBottom:12}}>{score>=8?'🏆':score>=6?'👍':score>=4?'📖':'📚'}</div>
+            <div style={{fontFamily:'var(--serif)',fontSize:52,fontWeight:900,color:sc,marginBottom:6}}>
+              {score}<span style={{fontSize:22,color:'var(--ink3)'}}> / 10</span>
+            </div>
+            <div style={{fontSize:18,color:'var(--ink2)',marginBottom:6,fontFamily:'var(--serif)'}}>{sm}</div>
+            <div style={{fontSize:13,color:'var(--ink3)',marginBottom:28}}>答對率 {score*10}%</div>
+            <div style={{display:'grid',gridTemplateColumns:'repeat(5,1fr)',gap:7,marginBottom:28}}>
+              {answers.map((a,i)=>{
+                const ok=a===QUIZ[i].ans;
+                return(
+                  <div key={i} style={{padding:'9px 4px',
+                    background:ok?'var(--green-light)':'var(--red-light)',
+                    borderRadius:9,textAlign:'center',
+                    border:`1px solid ${ok?'var(--green-mid)':'var(--red-mid)'}`,
+                  }}>
+                    <div style={{fontSize:10,color:'var(--ink3)',marginBottom:3}}>Q{i+1}</div>
+                    <div style={{fontSize:16}}>{ok?'✓':'✕'}</div>
+                  </div>
+                );
+              })}
+            </div>
+            <div style={{display:'flex',gap:10,justifyContent:'center'}}>
+              <button onClick={reset} style={{padding:'12px 32px',background:'var(--ink)',color:'var(--bg)',
+                border:'none',borderRadius:11,cursor:'pointer',fontFamily:'var(--sans)',fontSize:14,fontWeight:700}}>再做一次</button>
+              <button onClick={()=>document.getElementById('intro')?.scrollIntoView({behavior:'smooth'})} style={{
+                padding:'12px 32px',background:'transparent',color:'var(--ink)',
+                border:'1.5px solid rgba(28,21,9,0.18)',borderRadius:11,cursor:'pointer',
+                fontFamily:'var(--sans)',fontSize:14,fontWeight:600}}>回到導讀</button>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/* ══════ TWEAKS ══════ */
+function TweaksPanel({show}){
+  if(!show) return null;
+  return(
+    <div style={{position:'fixed',bottom:24,right:24,zIndex:300,
+      background:'#fff',borderRadius:14,padding:'20px',width:190,
+      boxShadow:'0 8px 36px rgba(0,0,0,0.13)',border:'1px solid rgba(28,21,9,0.09)'}}>
+      <div style={{fontFamily:'var(--sans)',fontWeight:700,fontSize:13,color:'var(--ink)',marginBottom:12}}>Tweaks</div>
+      <div style={{fontSize:11,color:'var(--ink3)',marginBottom:8}}>網站以圖像歸納為主<br/>課本注釋請見課本 ✦</div>
+    </div>
+  );
+}
+
+/* ══════ APP ══════ */
+function App(){
+  const [active,setActive]=useState('intro');
+  const [tweaks,setTweaks]=useState(false);
+  useEffect(()=>{
+    window.addEventListener('message',e=>{
+      if(e.data?.type==='__activate_edit_mode') setTweaks(true);
+      if(e.data?.type==='__deactivate_edit_mode') setTweaks(false);
+    });
+    window.parent?.postMessage({type:'__edit_mode_available'},'*');
+  },[]);
+  useEffect(()=>{
+    const obs=new IntersectionObserver(es=>{
+      es.forEach(e=>{ if(e.isIntersecting) setActive(e.target.id); });
+    },{threshold:0.2});
+    ['intro','house','farm','themes','quiz'].forEach(id=>{
+      const el=document.getElementById(id); if(el) obs.observe(el);
+    });
+    return()=>obs.disconnect();
+  },[]);
+  const goTo=id=>{
+    setActive(id);
+    document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'});
+  };
+  return(
+    <>
+      <Nav active={active} goTo={goTo}/>
+      <Hero goTo={goTo}/>
+      <HousePage/>
+      <FarmPage/>
+      <ThemesPage/>
+      <QuizPage/>
+      <footer style={{background:'var(--ink)',color:'rgba(250,246,239,0.3)',
+        textAlign:'center',padding:'24px',fontSize:12,fontFamily:'var(--sans)'}}>
+        郁離子選 · 魯般 · 鄙人學蓋　高中國文 第二冊 L08　明 · 劉基 著
+      </footer>
+      <TweaksPanel show={tweaks}/>
+    </>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+node_modules
+.next
+out
+.env*.local
+*.tsbuildinfo
+next-env.d.ts
+_course_textbook.txt
+_course_teacher.txt
