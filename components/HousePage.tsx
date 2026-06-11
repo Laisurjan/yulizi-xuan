@@ -151,9 +151,11 @@ export default function HousePage() {
             </span>
           </div>
           <p className="text-[13px] text-ink-2 leading-[1.95] mb-8 max-w-2xl">
-            預設為<span className="text-ink">立體軸測剖視</span>——把抬梁式木構架的縱深、層次與木料體積一次看清；
-            也可切換<span className="text-ink">正面立剖 / 橫剖面 / 俯視</span>，或從色票、清單挑選部件。
-            圖中對應位置會同步高亮，深度卡片展開字源、功能、寓意與現代延伸。
+            預設為<span className="text-ink">立體軸測剖視</span>——按右上角「<span className="text-stamp">分解</span>」鈕，
+            整副構架會逐層拉開，紅色虛線標出原本扣合的接點；圖下方的
+            <span className="text-ink">承重路徑</span>則顯示屋頂之重如何經 榱→棟→梲→梁→枅→栭杙→楹 層層落地。
+            也可切換<span className="text-ink">正面立剖 / 橫剖面 / 俯視</span>，或從色票、清單挑選部件——
+            對應位置同步高亮，深度卡展開字源、功能、寓意與現代延伸。
           </p>
           <HouseDiagram3View />
         </div>

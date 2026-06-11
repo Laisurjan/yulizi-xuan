@@ -467,10 +467,19 @@ const PAL: Record<string, Pal> = {
 };
 const HI: Pal = { t: "#d6685c", l: "#c2564a", r: "#a8473c" }; // hover 朱紅
 
-export function AxonView({ hover, setHover }: ViewProps) {
+export function AxonView({
+  hover,
+  setHover,
+  explode = 0,
+}: ViewProps & { explode?: number }) {
   const els: ReactNode[] = [];
   let k = 0;
   const FX = 0.95, FY = 0.5, CX = 240, CY = 240;
+  const ex = Math.max(0, Math.min(1, explode));
+
+  // 分解視圖：各構層抬升量（由上而下遞減，拉開後可見堆疊邏輯）
+  const LIFT = { roof: 92, dong: 64, zhuo: 46, liang: 30, bracket: 14, ying: 0 } as const;
+
   const ptn = (x: number, y: number, z: number): [number, number] => [
     CX + (x - z) * FX,
     CY + (x + z) * FY - y,
@@ -488,38 +497,44 @@ export function AxonView({ hover, setHover }: ViewProps) {
           style: { cursor: "pointer" as const },
         }
       : {};
+  // 聚焦：hover 某部件時，其餘構件淡出
+  const gop = (id: string) => (hover ? (id === hover ? 1 : id === "" ? 0.55 : 0.3) : 1);
 
-  // 立方木料：畫出可見的「前面 / 右面 / 頂面」三面光影
+  // 立方木料：畫出可見的「前面 / 右面 / 頂面」三面光影；lift 為分解抬升
   const box = (
     id: string,
     x: number, y: number, z: number,
     w: number, h: number, d: number,
-    palKey: keyof typeof PAL
+    palKey: keyof typeof PAL,
+    lift = 0
   ) => {
     const c = hover === id && id ? HI : PAL[palKey];
-    const x1 = x + w, y1 = y + h, z1 = z + d;
+    const yy = y + lift * ex;
+    const x1 = x + w, y1 = yy + h, z1 = z + d;
     const top   = [pj(x, y1, z), pj(x1, y1, z), pj(x1, y1, z1), pj(x, y1, z1)].join(" ");
-    const right = [pj(x1, y, z), pj(x1, y1, z), pj(x1, y1, z1), pj(x1, y, z1)].join(" ");
-    const front = [pj(x, y, z1), pj(x, y1, z1), pj(x1, y1, z1), pj(x1, y, z1)].join(" ");
+    const right = [pj(x1, yy, z), pj(x1, y1, z), pj(x1, y1, z1), pj(x1, yy, z1)].join(" ");
+    const front = [pj(x, yy, z1), pj(x, y1, z1), pj(x1, y1, z1), pj(x1, yy, z1)].join(" ");
     els.push(
-      <g key={k++} {...hand(id)}>
-        <polygon points={front} fill={c.l} stroke="rgba(0,0,0,0.18)" strokeWidth={0.6} />
-        <polygon points={right} fill={c.r} stroke="rgba(0,0,0,0.18)" strokeWidth={0.6} />
-        <polygon points={top}   fill={c.t} stroke="rgba(0,0,0,0.18)" strokeWidth={0.6} />
+      <g key={k++} opacity={gop(id)} {...hand(id)}>
+        <polygon points={front} fill={c.l} stroke="rgba(0,0,0,0.18)" strokeWidth={0.6} strokeLinejoin="round" />
+        <polygon points={right} fill={c.r} stroke="rgba(0,0,0,0.18)" strokeWidth={0.6} strokeLinejoin="round" />
+        <polygon points={top}   fill={c.t} stroke="rgba(0,0,0,0.18)" strokeWidth={0.6} strokeLinejoin="round" />
       </g>
     );
   };
 
   const rafter = (z: number, dir: 1 | -1) => {
     const on = hover === "cui";
+    const L = LIFT.roof * ex;
     els.push(
       <line
         key={k++}
-        x1={ptn(0, 187, z)[0]} y1={ptn(0, 187, z)[1]}
-        x2={ptn(98 * dir, 150, z)[0]} y2={ptn(98 * dir, 150, z)[1]}
+        x1={ptn(0, 187 + L, z)[0]} y1={ptn(0, 187 + L, z)[1]}
+        x2={ptn(98 * dir, 150 + L, z)[0]} y2={ptn(98 * dir, 150 + L, z)[1]}
         stroke={on ? "#b8564a" : "#a8906c"}
         strokeWidth={on ? 3.4 : 2.4}
         strokeLinecap="round"
+        opacity={gop("cui")}
         {...hand("cui")}
       />
     );
@@ -529,12 +544,13 @@ export function AxonView({ hover, setHover }: ViewProps) {
   const label = (
     id: string, wx: number, wy: number, wz: number,
     tx: number, ty: number, text: string,
-    anchor: "start" | "middle" | "end" = "middle"
+    anchor: "start" | "middle" | "end" = "middle",
+    lift = 0
   ) => {
-    const [px, py] = ptn(wx, wy, wz);
+    const [px, py] = ptn(wx, wy + lift * ex, wz);
     const on = hover === id;
     els.push(
-      <g key={k++} {...hand(id)}>
+      <g key={k++} opacity={hover && !on ? 0.35 : 1} {...hand(id)}>
         <line x1={px} y1={py} x2={tx} y2={ty} stroke={on ? "#b8564a" : "#c9bba8"} strokeWidth={0.8} />
         <circle cx={px} cy={py} r={2} fill="#b8564a" />
         <text
@@ -552,14 +568,15 @@ export function AxonView({ hover, setHover }: ViewProps) {
 
   // 一柱頭：大斗(栭) + 十字斗栱(枅) + 簷端散斗(杙)
   const bracketSet = (cx: number, cz: number) => {
-    box("yi", cx - 9, 110, cz - 9, 18, 12, 18, "yi");          // 大斗（栭）
-    box("ji", cx - 24, 122, cz - 6, 48, 8, 12, "ji");          // 橫栱（沿 x）
-    box("ji", cx - 6, 122, cz - 24, 12, 8, 48, "ji");          // 縱栱（沿 z）
-    box("yi", cx - 26, 130, cz - 5, 10, 6, 10, "yi");          // 散斗（杙）兩端
-    box("yi", cx + 16, 130, cz - 5, 10, 6, 10, "yi");
+    const L = LIFT.bracket;
+    box("yi", cx - 9, 110, cz - 9, 18, 12, 18, "yi", L);          // 大斗（栭）
+    box("ji", cx - 24, 122, cz - 6, 48, 8, 12, "ji", L);          // 橫栱（沿 x）
+    box("ji", cx - 6, 122, cz - 24, 12, 8, 48, "ji", L);          // 縱栱（沿 z）
+    box("yi", cx - 26, 130, cz - 5, 10, 6, 10, "yi", L);          // 散斗（杙）兩端
+    box("yi", cx + 16, 130, cz - 5, 10, 6, 10, "yi", L);
   };
 
-  const column = (cx: number, cz: number) => box("ying", cx - 8, 0, cz - 8, 16, 110, 16, "ying");
+  const column = (cx: number, cz: number) => box("ying", cx - 8, 0, cz - 8, 16, 110, 16, "ying", LIFT.ying);
 
   // ── 依「由後往前、由低到高」順序堆疊，確保前景正確遮擋 ──
   // 臺基
@@ -568,43 +585,87 @@ export function AxonView({ hover, setHover }: ViewProps) {
   // 後排（z = -75）
   column(-75, -75); column(75, -75);
   bracketSet(-75, -75); bracketSet(75, -75);
-  box("liang", -75, 130, -83, 150, 14, 16, "liang");          // 後梁
-  box("zhuo", -6, 144, -81, 12, 32, 12, "zhuo");              // 後梲
+  box("liang", -75, 130, -83, 150, 14, 16, "liang", LIFT.liang);  // 後梁
+  box("zhuo", -6, 144, -81, 12, 32, 12, "zhuo", LIFT.zhuo);       // 後梲
 
   // 棟（屋脊，貫穿縱深）
-  box("dong", -7, 176, -92, 14, 12, 184, "dong");
+  box("dong", -7, 176, -92, 14, 12, 184, "dong", LIFT.dong);
+
+  // 屋面薄板（兩坡，半透明示意瓦面覆蓋範圍）
+  {
+    const L = LIFT.roof * ex;
+    const slopeOp = hover ? (hover === "cui" ? 0.16 : 0.04) : 0.1;
+    ([-1, 1] as const).forEach((dir) => {
+      const pts = [
+        pj(0, 188 + L, -88), pj(0, 188 + L, 88),
+        pj(98 * dir, 151 + L, 88), pj(98 * dir, 151 + L, -88),
+      ].join(" ");
+      els.push(
+        <polygon key={k++} points={pts} fill="#d4b871" opacity={slopeOp}
+          style={{ pointerEvents: "none" }} />
+      );
+    });
+  }
 
   // 椽（榱）兩坡 + 簷桁
   [-84, -56, -28, 0, 28, 56, 84].forEach((z) => { rafter(z, -1); rafter(z, 1); });
   ([-1, 1] as const).forEach((dir) => {
+    const L = LIFT.roof * ex;
     els.push(
       <line key={k++}
-        x1={ptn(98 * dir, 150, -88)[0]} y1={ptn(98 * dir, 150, -88)[1]}
-        x2={ptn(98 * dir, 150, 88)[0]} y2={ptn(98 * dir, 150, 88)[1]}
-        stroke="#9a8163" strokeWidth={2} opacity={0.85} style={{ pointerEvents: "none" }} />
+        x1={ptn(98 * dir, 150 + L, -88)[0]} y1={ptn(98 * dir, 150 + L, -88)[1]}
+        x2={ptn(98 * dir, 150 + L, 88)[0]} y2={ptn(98 * dir, 150 + L, 88)[1]}
+        stroke="#9a8163" strokeWidth={2} opacity={0.85 * gop("cui")} style={{ pointerEvents: "none" }} />
     );
   });
 
   // 前排（z = +75）
-  box("zhuo", -6, 144, 69, 12, 32, 12, "zhuo");               // 前梲
-  box("liang", -75, 130, 67, 150, 14, 16, "liang");           // 前梁
+  box("zhuo", -6, 144, 69, 12, 32, 12, "zhuo", LIFT.zhuo);        // 前梲
+  box("liang", -75, 130, 67, 150, 14, 16, "liang", LIFT.liang);   // 前梁
   bracketSet(-75, 75); bracketSet(75, 75);
   column(-75, 75); column(75, 75);
 
-  // 標籤（帶引線，置於空白處）
-  label("dong", 0, 188, -10, 240, 24, "棟／甍");
-  label("zhuo", 0, 168, 75, 128, 92, "梲", "end");
+  // 分解時的對位虛線：標出每一層「原本扣合」的接點，顯示堆疊關係
+  if (ex > 0.02) {
+    const guide = (x: number, z: number, yTop: number, lTop: number, yBot: number, lBot: number) => {
+      const a = ptn(x, yTop + lTop * ex, z);
+      const b = ptn(x, yBot + lBot * ex, z);
+      els.push(
+        <g key={k++} style={{ pointerEvents: "none" }} opacity={0.55 * ex}>
+          <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]}
+            stroke="#b8564a" strokeWidth={1} strokeDasharray="3 3" />
+          <circle cx={a[0]} cy={a[1]} r={1.6} fill="#b8564a" />
+          <circle cx={b[0]} cy={b[1]} r={1.6} fill="#b8564a" />
+        </g>
+      );
+    };
+    guide(0, 0, 187, LIFT.roof, 188, LIFT.dong);        // 榱 ↘ 棟
+    guide(0, 75, 176, LIFT.dong, 176, LIFT.zhuo);       // 棟 ↘ 梲
+    guide(0, 75, 144, LIFT.zhuo, 144, LIFT.liang);      // 梲 ↘ 梁
+    guide(-75, 75, 130, LIFT.liang, 130, LIFT.bracket); // 梁 ↘ 枅
+    guide(75, 75, 130, LIFT.liang, 130, LIFT.bracket);
+    guide(-75, 75, 110, LIFT.bracket, 110, 0);          // 栭 ↘ 楹
+    guide(75, 75, 110, LIFT.bracket, 110, 0);
+  }
+
+  // 標籤（帶引線，置於空白處；分解時跟著構件抬升）
+  label("dong", 0, 188, -10, 240, 24, "棟／甍", "middle", LIFT.dong);
+  label("zhuo", 0, 168, 75, 128, 92, "梲", "end", LIFT.zhuo);
   label("ying", -75, 36, 75, 44, 258, "楹", "end");
-  label("ji", -75, 128, 75, 42, 150, "枅", "end");
-  label("liang", -40, 135, 75, 96, 212, "梁", "end");
-  label("yi", 75, 118, 75, 300, 186, "栭／杙", "start");
-  label("cui", 60, 168, 84, 392, 86, "榱", "start");
+  label("ji", -75, 128, 75, 42, 150, "枅", "end", LIFT.bracket);
+  label("liang", -40, 135, 75, 96, 212, "梁", "end", LIFT.liang);
+  label("yi", 75, 118, 75, 300, 186, "栭／杙", "start", LIFT.bracket);
+  label("cui", 60, 168, 84, 392, 86, "榱", "start", LIFT.roof);
+
+  // 分解時畫面向上長高，viewBox 跟著擴張，保持完整可見
+  const y0 = -112 * ex;
+  const vh = 372 + 112 * ex;
 
   return (
-    <svg viewBox="0 0 480 372" className="w-full" style={{ fontFamily: "var(--font-serif-tc)" }}>
+    <svg viewBox={`0 ${y0} 480 ${vh}`} className="w-full" style={{ fontFamily: "var(--font-serif-tc)" }}>
       {els}
       <text x="440" y="366" textAnchor="end" fontSize="8" fill="#9b8b78" letterSpacing="2">
-        立體軸測剖視 · Axonometric
+        {ex > 0.5 ? "分解視圖 · Exploded" : "立體軸測剖視 · Axonometric"}
       </text>
     </svg>
   );
