@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 type ViewProps = {
   hover: string | null;
   setHover: (id: string | null) => void;
@@ -444,6 +446,166 @@ export function TopView({ hover, setHover }: ViewProps) {
       <text x="90" y="88" textAnchor="middle" fontSize="8" fill={STROKE("ying", hover, "#58493a")}>楹</text>
       <text x="390" y="88" textAnchor="middle" fontSize="8" fill={STROKE("ying", hover, "#58493a")}>楹</text>
       <text x="440" y="328" textAnchor="end" fontSize="8" fill="#9b8b78" letterSpacing="2">俯視 · Top View</text>
+    </svg>
+  );
+}
+
+/* ═════════════ 立體軸測剖視（Axonometric） ═════════════ */
+/* 以等角投影呈現抬梁式木構架的縱深與體積，木料以三面光影表現立體，
+   各部件可 hover / click 高亮，對應右側深度卡。 */
+type Pal = { t: string; l: string; r: string };
+
+const PAL: Record<string, Pal> = {
+  dong:  { t: "#6b5240", l: "#4a3829", r: "#33261b" }, // 棟（最重、最深）
+  liang: { t: "#7a6553", l: "#5c4a3a", r: "#44362a" }, // 梁
+  ying:  { t: "#8a6c52", l: "#6b4f3a", r: "#503a2b" }, // 楹（柱）
+  zhuo:  { t: "#a8917a", l: "#8a7560", r: "#6d5b48" }, // 梲（短柱）
+  ji:    { t: "#bfa98f", l: "#a08570", r: "#7e6753" }, // 枅（斗栱臂）
+  cui:   { t: "#cdb393", l: "#b89c7a", r: "#9a8163" }, // 榱（椽）
+  yi:    { t: "#dcc596", l: "#c4a770", r: "#a48a58" }, // 杙／栭（小斗）
+  stone: { t: "#ece2cd", l: "#d8ccb2", r: "#c2b496" }, // 臺基
+};
+const HI: Pal = { t: "#d6685c", l: "#c2564a", r: "#a8473c" }; // hover 朱紅
+
+export function AxonView({ hover, setHover }: ViewProps) {
+  const els: ReactNode[] = [];
+  let k = 0;
+  const FX = 0.95, FY = 0.5, CX = 240, CY = 240;
+  const ptn = (x: number, y: number, z: number): [number, number] => [
+    CX + (x - z) * FX,
+    CY + (x + z) * FY - y,
+  ];
+  const pj = (x: number, y: number, z: number) => {
+    const [a, b] = ptn(x, y, z);
+    return `${a.toFixed(1)},${b.toFixed(1)}`;
+  };
+  const hand = (id: string) =>
+    id
+      ? {
+          onMouseEnter: () => setHover(id),
+          onMouseLeave: () => setHover(null),
+          onClick: () => setHover(id),
+          style: { cursor: "pointer" as const },
+        }
+      : {};
+
+  // 立方木料：畫出可見的「前面 / 右面 / 頂面」三面光影
+  const box = (
+    id: string,
+    x: number, y: number, z: number,
+    w: number, h: number, d: number,
+    palKey: keyof typeof PAL
+  ) => {
+    const c = hover === id && id ? HI : PAL[palKey];
+    const x1 = x + w, y1 = y + h, z1 = z + d;
+    const top   = [pj(x, y1, z), pj(x1, y1, z), pj(x1, y1, z1), pj(x, y1, z1)].join(" ");
+    const right = [pj(x1, y, z), pj(x1, y1, z), pj(x1, y1, z1), pj(x1, y, z1)].join(" ");
+    const front = [pj(x, y, z1), pj(x, y1, z1), pj(x1, y1, z1), pj(x1, y, z1)].join(" ");
+    els.push(
+      <g key={k++} {...hand(id)}>
+        <polygon points={front} fill={c.l} stroke="rgba(0,0,0,0.18)" strokeWidth={0.6} />
+        <polygon points={right} fill={c.r} stroke="rgba(0,0,0,0.18)" strokeWidth={0.6} />
+        <polygon points={top}   fill={c.t} stroke="rgba(0,0,0,0.18)" strokeWidth={0.6} />
+      </g>
+    );
+  };
+
+  const rafter = (z: number, dir: 1 | -1) => {
+    const on = hover === "cui";
+    els.push(
+      <line
+        key={k++}
+        x1={ptn(0, 187, z)[0]} y1={ptn(0, 187, z)[1]}
+        x2={ptn(98 * dir, 150, z)[0]} y2={ptn(98 * dir, 150, z)[1]}
+        stroke={on ? "#b8564a" : "#a8906c"}
+        strokeWidth={on ? 3.4 : 2.4}
+        strokeLinecap="round"
+        {...hand("cui")}
+      />
+    );
+  };
+
+  // 帶引線的標籤：紅點標出部件、引線拉到空白處的文字
+  const label = (
+    id: string, wx: number, wy: number, wz: number,
+    tx: number, ty: number, text: string,
+    anchor: "start" | "middle" | "end" = "middle"
+  ) => {
+    const [px, py] = ptn(wx, wy, wz);
+    const on = hover === id;
+    els.push(
+      <g key={k++} {...hand(id)}>
+        <line x1={px} y1={py} x2={tx} y2={ty} stroke={on ? "#b8564a" : "#c9bba8"} strokeWidth={0.8} />
+        <circle cx={px} cy={py} r={2} fill="#b8564a" />
+        <text
+          x={tx} y={ty}
+          fontSize="12" textAnchor={anchor}
+          fill={on ? "#b8564a" : "#58493a"}
+          fontWeight={on ? 700 : 600}
+          style={{ letterSpacing: "1px" }}
+        >
+          {text}
+        </text>
+      </g>
+    );
+  };
+
+  // 一柱頭：大斗(栭) + 十字斗栱(枅) + 簷端散斗(杙)
+  const bracketSet = (cx: number, cz: number) => {
+    box("yi", cx - 9, 110, cz - 9, 18, 12, 18, "yi");          // 大斗（栭）
+    box("ji", cx - 24, 122, cz - 6, 48, 8, 12, "ji");          // 橫栱（沿 x）
+    box("ji", cx - 6, 122, cz - 24, 12, 8, 48, "ji");          // 縱栱（沿 z）
+    box("yi", cx - 26, 130, cz - 5, 10, 6, 10, "yi");          // 散斗（杙）兩端
+    box("yi", cx + 16, 130, cz - 5, 10, 6, 10, "yi");
+  };
+
+  const column = (cx: number, cz: number) => box("ying", cx - 8, 0, cz - 8, 16, 110, 16, "ying");
+
+  // ── 依「由後往前、由低到高」順序堆疊，確保前景正確遮擋 ──
+  // 臺基
+  box("", -104, -10, -96, 208, 10, 192, "stone");
+
+  // 後排（z = -75）
+  column(-75, -75); column(75, -75);
+  bracketSet(-75, -75); bracketSet(75, -75);
+  box("liang", -75, 130, -83, 150, 14, 16, "liang");          // 後梁
+  box("zhuo", -6, 144, -81, 12, 32, 12, "zhuo");              // 後梲
+
+  // 棟（屋脊，貫穿縱深）
+  box("dong", -7, 176, -92, 14, 12, 184, "dong");
+
+  // 椽（榱）兩坡 + 簷桁
+  [-84, -56, -28, 0, 28, 56, 84].forEach((z) => { rafter(z, -1); rafter(z, 1); });
+  ([-1, 1] as const).forEach((dir) => {
+    els.push(
+      <line key={k++}
+        x1={ptn(98 * dir, 150, -88)[0]} y1={ptn(98 * dir, 150, -88)[1]}
+        x2={ptn(98 * dir, 150, 88)[0]} y2={ptn(98 * dir, 150, 88)[1]}
+        stroke="#9a8163" strokeWidth={2} opacity={0.85} style={{ pointerEvents: "none" }} />
+    );
+  });
+
+  // 前排（z = +75）
+  box("zhuo", -6, 144, 69, 12, 32, 12, "zhuo");               // 前梲
+  box("liang", -75, 130, 67, 150, 14, 16, "liang");           // 前梁
+  bracketSet(-75, 75); bracketSet(75, 75);
+  column(-75, 75); column(75, 75);
+
+  // 標籤（帶引線，置於空白處）
+  label("dong", 0, 188, -10, 240, 24, "棟／甍");
+  label("zhuo", 0, 168, 75, 128, 92, "梲", "end");
+  label("ying", -75, 36, 75, 44, 258, "楹", "end");
+  label("ji", -75, 128, 75, 42, 150, "枅", "end");
+  label("liang", -40, 135, 75, 96, 212, "梁", "end");
+  label("yi", 75, 118, 75, 300, 186, "栭／杙", "start");
+  label("cui", 60, 168, 84, 392, 86, "榱", "start");
+
+  return (
+    <svg viewBox="0 0 480 372" className="w-full" style={{ fontFamily: "var(--font-serif-tc)" }}>
+      {els}
+      <text x="440" y="366" textAnchor="end" fontSize="8" fill="#9b8b78" letterSpacing="2">
+        立體軸測剖視 · Axonometric
+      </text>
     </svg>
   );
 }

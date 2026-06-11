@@ -147,12 +147,13 @@ export default function HousePage() {
               房屋部件圖解
             </h3>
             <span className="text-[10px] tracking-[0.3em] uppercase text-ink-3">
-              Three Views · 互動三視圖
+              Axonometric & Three Views · 立體圖與三視圖
             </span>
           </div>
           <p className="text-[13px] text-ink-2 leading-[1.95] mb-8 max-w-2xl">
-            切換<span className="text-ink">正面立剖 / 橫剖面 / 俯視</span>三個角度，
-            或從右側清單挑選部件——圖中對應位置會同步高亮，深度卡片展開字源、功能、寓意與現代延伸。
+            預設為<span className="text-ink">立體軸測剖視</span>——把抬梁式木構架的縱深、層次與木料體積一次看清；
+            也可切換<span className="text-ink">正面立剖 / 橫剖面 / 俯視</span>，或從色票、清單挑選部件。
+            圖中對應位置會同步高亮，深度卡片展開字源、功能、寓意與現代延伸。
           </p>
           <HouseDiagram3View />
         </div>
